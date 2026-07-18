@@ -36,6 +36,10 @@ print("\nUploading BDBV GP (PDB: 6DZM)...")
 protein = rowan.create_protein_from_pdb_id("6DZM", name="BDBV_GP_test")
 print(f"  Chains: {protein.chains}")
 
+# Select only chain A (BDBV GP) — 6DZM has 18 chains including non-GP
+protein.select_chains(["A"])
+print(f"  Selected chain A only: {protein.chains}")
+
 # Sanitize and prepare
 protein.sanitize()
 protein.prepare()
@@ -53,7 +57,7 @@ pocket_result = pocket_wf.wait_for_result().result()
 pockets = pocket_result.pockets
 print(f"  Found {len(pockets)} pockets")
 for i, p in enumerate(pockets[:3]):
-    print(f"    Pocket {i}: center={p.center}, volume={p.volume:.1f}")
+    print(f"    Pocket {i}: center={p.pocket_center}, volume={p.volume} A^3")
 
 # ============================================================
 # 4. Test: Single docking (known inhibitor)
@@ -63,7 +67,11 @@ toremifene = "CCC1=CC(=CC=C1)C2=C(C(=CN2CCN(CCO)C)C3=CC=CC=C3Cl)C4=CC=CC=C42"
 molecule = Molecule.from_smiles(toremifene)
 
 best_pocket = pockets[0]
-pocket_coords = [best_pocket.center, best_pocket.size]
+# pocket_sides is a flat tuple of floats: [cx, cy, cz, sx, sy, sz]
+# Convert to [[cx,cy,cz],[sx,sy,sz]] format for batch docking
+ps = best_pocket.pocket_sides
+pocket_coords = [list(ps[:3]), list(ps[3:])]
+print(f"  Pocket coords: center={pocket_coords[0]}, size={pocket_coords[1]}")
 
 dock_wf = rowan.submit_batch_docking_workflow(
     ligands=[toremifene],

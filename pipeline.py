@@ -90,6 +90,12 @@ def prepare_protein(pdb_id=None, pdb_file=None):
 
     # Sanitize: add missing atoms, fix bond orders
     print(f"  Uploaded protein: {protein.chains}")
+
+    # Select only chain A (BDBV GP) — 6DZM has 18 chains including non-GP
+    protein.select_chains(["A"])
+    print(f"  Selected chain A only: {protein.chains}")
+
+    # Sanitize: add missing atoms, fix bond orders
     protein.sanitize()
     print("  Sanitized (added missing atoms/bond orders)")
 
@@ -121,8 +127,8 @@ def detect_pockets(protein):
     pockets = result.pockets
     print(f"  Found {len(pockets)} pockets:")
     for i, pocket in enumerate(pockets):
-        print(f"    Pocket {i}: center={pocket.center}, "
-              f"volume={pocket.volume:.1f} A^3")
+        print(f"    Pocket {i}: center={pocket.pocket_center}, "
+              f"volume={pocket.volume} A^3")
 
     return pockets
 
@@ -285,8 +291,10 @@ def main():
     else:
         # Use the top-ranked pocket (usually largest/most druggable)
         best_pocket = pockets[0]
-        pocket = [best_pocket.center, best_pocket.size]
-        print(f"\n  Using top pocket: center={best_pocket.center}")
+        # pocket_sides is a flat tuple: [cx,cy,cz,sx,sy,sz]
+        ps = best_pocket.pocket_sides
+        pocket = [list(ps[:3]), list(ps[3:])]
+        print(f"\n  Using top pocket: center={pocket[0]}, size={pocket[1]}")
 
     # --- Step 3: Batch dock control compounds ---
     print("\n--- Positive Controls ---")

@@ -1,5 +1,4 @@
 rowan-python
-rdkit-pypi
 pandas
 matplotlib
 python-dotenv
