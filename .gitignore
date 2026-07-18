@@ -1,0 +1,27 @@
+# Environment
+.env
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Results (generated)
+*.csv
+*.json
+results/
+output/
+
+# Rowan cache
+.rowan/
